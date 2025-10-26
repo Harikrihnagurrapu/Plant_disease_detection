@@ -1,0 +1,36 @@
+## Python virtualenvs
+/.venv/
+/env/
+venv/
+
+## Python cache and build files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+pip-wheel-metadata/
+
+## Jupyter / Notebook
+.ipynb_checkpoints/
+model_training_notebook/
+
+## Application runtime and large artifacts
+app/uploads/
+app/trained_model/
+*.h5
+
+## Secrets & credentials
+kaggle.json
+.env
+.env.*
+
+## Editor / OS files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Test images: track small demo images only; if the directory is large, uncomment to ignore
+# test_images/

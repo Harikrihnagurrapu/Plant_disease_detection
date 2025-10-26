@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Plant Disease Classifier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <div class="container">
+      <div class="card-wrap">
+        <header class="app-header">
+          <div class="brand">
+            <div class="logo">🌿</div>
+            <div>
+              <h1>Plant Disease Classifier</h1>
+              <p class="lead">Upload a leaf photo and get an instant prediction.</p>
+            </div>
+          </div>
+        </header>
+
+        <main class="app-main">
+          <form id="predict-form" method="post" enctype="multipart/form-data">
+            <div class="left">
+              <label class="file-drop">
+                <input id="image-input" type="file" name="image" accept="image/*" required>
+                <div class="drop-area">
+                  <div class="drop-icon">📤</div>
+                  <div class="drop-text">Click to choose or drop an image</div>
+                  <div class="drop-sub">Recommended: close-up of single leaf</div>
+                </div>
+              </label>
+
+              <div class="preview" aria-hidden="true">
+                <img id="preview-image" src="" alt="preview" style="display:none">
+                <div class="preview-info">
+                  <div id="preview-filename" class="preview-filename"></div>
+                  <div class="preview-actions">
+                    <button id="clear-btn" type="button" class="btn btn-ghost">Remove</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="right">
+              <div class="controls">
+                <button class="btn btn-primary" type="submit">Classify</button>
+                <div class="note">Model loaded lazily on first prediction.</div>
+              </div>
+
+              {% if filename %}
+              <section class="result">
+                <h2>Result</h2>
+                <div class="card-result simple">
+                  <div class="image-wrap">
+                    <img src="{{ url_for('uploaded_file', filename=filename) }}" alt="uploaded image">
+                  </div>
+                  <div class="result-body">
+                    <div class="prediction">Prediction: <strong>{{ prediction }}</strong></div>
+                    <p class="sub">This is the model's single predicted class.</p>
+                  </div>
+                </div>
+              </section>
+              {% endif %}
+            </div>
+          </form>
+
+        <!-- Progress overlay shown while prediction runs -->
+        <div id="overlay" class="overlay" role="status" aria-hidden="true">
+          <div class="spinner"></div>
+          <div class="overlay-text">Predicting&hellip;</div>
+        </div>
+
+        {# duplicated result removed: results are shown in the right-column result card only #}
+      </main>
+
+      <footer>
+        <small>Model: plant disease classifier • Local demo</small>
+      </footer>
+    </div>
+  </body>
+  <script>
+    // Show overlay while form is submitting
+    (function(){
+      const form = document.querySelector('form');
+      const overlay = document.getElementById('overlay');
+      if(form && overlay){
+        form.addEventListener('submit', function(){
+          overlay.style.display = 'flex';
+          overlay.setAttribute('aria-hidden', 'false');
+        });
+      }
+
+      // Preview selected image before submitting
+      const input = document.getElementById('image-input');
+      const previewImg = document.getElementById('preview-image');
+      const previewFilename = document.getElementById('preview-filename');
+      if(input && previewImg){
+        input.addEventListener('change', function(e){
+          const file = input.files && input.files[0];
+          if(!file){
+            previewImg.style.display = 'none';
+            previewImg.src = '';
+            previewFilename.textContent = '';
+            return;
+          }
+          // show filename
+          previewFilename.textContent = file.name;
+          // use object URL for immediate preview
+          const url = URL.createObjectURL(file);
+          previewImg.src = url;
+          previewImg.style.display = 'block';
+          previewImg.onload = () => { URL.revokeObjectURL(url); };
+        });
+      }
+    })();
+  </script>
+  <script>
+    // Set bar widths from data attributes after DOM ready
+    (function(){
+      const bars = document.querySelectorAll('.bar[data-pct]');
+      bars.forEach(b => {
+        const pct = b.getAttribute('data-pct') || '0%';
+        b.style.width = pct;
+      });
+    })();
+  </script>
+</html>
